@@ -1,6 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using System.Data;
+using VeloPortal.Application.DTOs.Procurement;
+using VeloPortal.Application.DTOs.ProjectImplementation;
 using VeloPortal.Application.Interfaces.ProjectImplementation;
 using VeloPortal.Application.Settings;
 using VeloPortal.Domain.Entities.ProjectImplementation;
@@ -83,7 +86,7 @@ namespace VeloPortal.Infrastructure.Data.Repositories.ProjectImplementation
             }
         }
 
-        
+
         public async Task<ContractorProfile?> InsertOrUpdateContractor(ContractorProfile obj)
         {
             try
@@ -145,6 +148,136 @@ namespace VeloPortal.Infrastructure.Data.Repositories.ProjectImplementation
                 ErrorTrackingExtension.SetError(ex.InnerException ?? ex);
                 _logger.LogError(ex, "Update failed");
                 return null;
+            }
+        }
+
+        public async Task<dynamic?> FindUserByContractorIdAsync(string comcod,string? fromdate, string? todate, string contractor_profile_id)
+        {
+
+            try
+            {
+                if (_spProcessAccess == null)
+                {
+                    return await Task.FromResult<ContractorProfile?>(null);
+                }
+
+                DataSet? ds = _spProcessAccess.GetTransInfo20(comcod, "itv_prj.SP_SUBCONTRACTING_MGT", "Get_Contractor_Info",fromdate ?? "", todate ?? "", contractor_profile_id ?? "");
+
+                if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
+                {
+                    return await Task.FromResult<ContractorProfile?>(null);
+                }
+
+                var userList = ds.Tables[0].DataTableToDynamicList();
+                var user = userList?.FirstOrDefault();
+
+                return await Task.FromResult(user);
+            }
+            catch (Exception ex)
+            {
+                ErrorTrackingExtension.SetError(ex);
+                return await Task.FromResult<ContractorProfile?>(null);
+            }
+        }
+        public async Task<IEnumerable<DtoContractorDashboardCounter>?> GetContractorDashboardCounter(string? comcod, string? user_role, string? user_id, string? res_code)
+        {
+            try
+            {
+                if (_spProcessAccess == null)
+                {
+                    return await Task.FromResult<IEnumerable<DtoContractorDashboardCounter>?>(null);
+                }
+                IEnumerable<DtoContractorDashboardCounter>? lst = null;
+                DataSet? ds = _spProcessAccess.GetTransInfo20(comcod ?? "", "itv_prj.SP_CONTRACTOR_REPORTS", "Contractor_Dashboard_Counter", user_role ?? "", user_id ?? "", res_code ?? "");
+                if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
+                {
+                    return await Task.FromResult<IEnumerable<DtoContractorDashboardCounter>?>(null);
+                }
+
+                lst = ds.Tables[0].DataTableToList<DtoContractorDashboardCounter>();
+                return await Task.FromResult<IEnumerable<DtoContractorDashboardCounter>?>(lst);
+            }
+            catch (Exception ex)
+            {
+                ErrorTrackingExtension.SetError(ex);
+                return await Task.FromResult<IEnumerable<DtoContractorDashboardCounter>?>(null);
+            }
+        }
+
+        public async Task<bool> SaveContractorSuply(IEnumerable<ContractorSuply> supplyItems)
+        {
+            try
+            {
+                using var dbContext = _dbContextFactory.CreateDbContext();
+
+                foreach (var item in supplyItems)
+                {
+                    var existing = await dbContext.ContractorSuply
+                        .FirstOrDefaultAsync(x => x.con_item_id == item.con_item_id && x.con_item_id != 0);
+
+                    if (existing == null)
+                    {
+                        await dbContext.ContractorSuply.AddAsync(item);
+                    }
+                    else
+                    {
+                        dbContext.Entry(existing).CurrentValues.SetValues(item);
+                    }
+                }
+
+                await dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ErrorTrackingExtension.SetError(ex);
+                return false;
+            }
+        }
+
+        public async Task<IEnumerable<DtoContractorSupply>?> GetContractorSupplyItems(string? comcod, long? contractor_profile_id)
+        {
+            try
+            {
+                if (_spProcessAccess == null)
+                {
+                    return await Task.FromResult<IEnumerable<DtoContractorSupply>?>(null);
+                }
+                IEnumerable<DtoContractorSupply>? lst = null;
+                DataSet? ds = _spProcessAccess.GetTransInfo20(comcod ?? "", "itv_prj.SP_SUBCONTRACTING_MGT", "Get_Contractor_Supply_Items", contractor_profile_id.ToString() ?? "");
+                if (ds == null || ds.Tables.Count == 0)
+                {
+                    return await Task.FromResult<IEnumerable<DtoContractorSupply>?>(null);
+                }
+
+                lst = ds.Tables[0].DataTableToList<DtoContractorSupply>();
+                return await Task.FromResult<IEnumerable<DtoContractorSupply>?>(lst);
+            }
+            catch (Exception ex)
+            {
+                ErrorTrackingExtension.SetError(ex);
+                return await Task.FromResult<IEnumerable<DtoContractorSupply>?>(null);
+            }
+        }
+
+        public async Task<bool> DeleteContractorSuplyById(string? comcod, long con_item_id)
+        {
+            try
+            {
+                using var dbContext = _dbContextFactory.CreateDbContext();
+
+                var item = await dbContext.ContractorSuply.FirstOrDefaultAsync(d => d.comcod == comcod && d.con_item_id == con_item_id);
+
+                if (item == null) return false;
+
+                dbContext.ContractorSuply.Remove(item);
+                await dbContext.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ErrorTrackingExtension.SetError(ex);
+                return false;
             }
         }
 

@@ -1,9 +1,11 @@
 ﻿using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Net;
 using VeloPortal.Application.DTOs.SystemConfig;
 using VeloPortal.Application.Interfaces.SystemConfig;
 using VeloPortal.Application.Settings;
+using VeloPortal.Domain.Entities.AccountsFinance;
 using VeloPortal.Domain.Entities.SystemConfig;
 using VeloPortal.Domain.Extensions;
 
@@ -15,6 +17,48 @@ namespace VeloPortal.WebApi.Controllers.V1.SystemConfig
     [Authorize]
     public class CodeBookController(IAccCodeInf _acccodebook, IResCodeInf _rescodeInf, ISysGenInf _sysGenInf) : ControllerBase
     {
+        #region Account General Code Book
+        /// <summary>
+        /// Gets all Account General Code List in Velocity System
+        /// </summary>
+        /// <param name="comcod">This the Company Code, such like 11001.</param>
+        /// <param name="gencode">This the General code, like 0101001.</param>
+        /// <param name="is_active">This the current status of gencode.</param>
+        /// <param name="groupcodeonly">This the Boolean Paramter indicate Group code or all code, Default is false.</param>        
+        /// 
+        /// <returns>List of Account General Code</returns>
+        [HttpGet("get-acc-gen-code")]
+        public async Task<IActionResult> GetCompanyWiseAccountsGeneralCodeBookInformation(string? comcod, string? gencode, bool? is_active, bool groupcodeonly = false)
+        {
+            if (groupcodeonly == true)
+            {
+                var responsegroup = await _acccodebook.GetAccGenInfGroupCode(comcod);
+
+                if (responsegroup == null)
+                    return NotFound(ApiResponse<AccGenInf>.FailureResponse(
+                        new List<string> { "Accounts General Code not found" }, ErrorTrackingExtension.ErrorMsg ?? "Error Occured"));
+
+                return Ok(ApiResponse<IEnumerable<AccGenInf>>.SuccessResponse(responsegroup, message: ""));
+
+            }
+            var response = await _acccodebook.GetAccGenInfListByStatusAndGenCode(comcod, gencode, is_active);
+
+            if (response == null)
+                return NotFound(ApiResponse<AccGenInf>.FailureResponse(
+                    new List<string> { "Accounts General Code not found" }, ErrorTrackingExtension.ErrorMsg ?? "Error Occured"));
+
+            if (response.Count() == 0)
+                return NotFound(ApiResponse<IEnumerable<AccGenInf>>.SuccessResponse(response, message: "No Data Found"));
+
+            int totalcount = response.Count();
+            
+
+            return Ok(ApiResponse<IEnumerable<AccGenInf>>.SuccessResponse(response, message: $"Accounts General Code loaded successfully. (Data Found: {totalcount})"));
+        }
+
+
+        #endregion
+
         #region Resource Code Book
         /// <summary>
         /// Gets List of Resources Code Book

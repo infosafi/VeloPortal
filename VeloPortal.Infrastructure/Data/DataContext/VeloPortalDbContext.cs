@@ -37,6 +37,7 @@ namespace VeloPortal.Infrastructure.Data.DataContext
 
         #region AccountsFinance
         public DbSet<FinCompReq> FinCompReq { get; set; }
+        public DbSet<AccGenInf> AccGenInf { get; set; }
         #endregion
 
         #region Common       
@@ -45,6 +46,7 @@ namespace VeloPortal.Infrastructure.Data.DataContext
 
         #region Project Implementation       
         public DbSet<ContractorProfile> ContractorProfile { get; set; }
+        public DbSet<ContractorSuply> ContractorSuply { get; set; }
 
         #endregion
 
