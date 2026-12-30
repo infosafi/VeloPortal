@@ -151,6 +151,9 @@ namespace VeloPortal.WebApi.Extensions
             #region Project Implementation
             services.AddScoped<IContractorProfile, ContractorRepository>();
             #endregion
+            #region Apps Promotion
+            services.AddScoped<IAppsPromoInf, AppsPromoInfRepository>();
+            #endregion
 
             #region CEM
             services.AddScoped<IPrjCustSelection, PrjCustSelectionRepository>();
