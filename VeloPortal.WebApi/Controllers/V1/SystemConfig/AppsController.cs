@@ -1,8 +1,10 @@
 ﻿using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using VeloPortal.Application.DTOs.SystemConfig;
 using VeloPortal.Application.Interfaces.SystemConfig;
 using VeloPortal.Application.Settings;
+using VeloPortal.Domain.Extensions;
 
 namespace VeloPortal.WebApi.Controllers.V1.SystemConfig
 {
@@ -11,7 +13,7 @@ namespace VeloPortal.WebApi.Controllers.V1.SystemConfig
     [Route("api/v{version:apiVersion}/[controller]")]
     [Authorize]
 
-    public class AppsController(IAppManagement _appManagement) : Controller
+    public class AppsController(IAppManagement _appManagement, IAppsPromoInf _appsPromoInf) : Controller
     {
 
         #region Apps Feature Authorization
@@ -39,6 +41,36 @@ namespace VeloPortal.WebApi.Controllers.V1.SystemConfig
             return Ok(ApiResponse<IEnumerable<dynamic>?>.SuccessResponse(response, message: "App Feature Authorization information found"));
         }
 
+        #endregion
+
+        #region Apps Promotion
+        /// <summary>
+        /// Get Apps Promotion Information and Details
+        /// </summary>
+        /// <param name="comcod">Company Code</param>
+        /// <param name="app_promo_id">Apps Promotion ID (optional)</param>
+        /// <param name="type">Apps Type (IMAGE/VIDEO)</param>
+        /// <param name="search_queary">Search by album title</param>
+        /// <returns>Apps Promotion Information</returns>
+        [HttpGet("get-apps-promo")]
+        public async Task<IActionResult> GetAppsPromo(string? comcod, string? app_promo_id, string? type, string? search_query)
+        {
+            if (string.IsNullOrWhiteSpace(comcod))
+            {
+                var err = "Company Code is required!";
+
+                return BadRequest(ApiResponse<DtoAppsPromo>.FailureResponse(new List<string> { err }, err));
+            }
+
+            var response = await _appsPromoInf.GetAppsPromo(comcod, app_promo_id, type, search_query);
+
+            if (response == null)
+            {
+                return NotFound(ApiResponse<DtoAppsPromo>.FailureResponse(new List<string> { "Apps Promotion Information not found" }, ErrorTrackingExtension.ErrorMsg ?? "Error Occured"));
+            }
+
+            return Ok(ApiResponse<DtoAppsPromo>.SuccessResponse(response, message: "Apps Promotion Data Found"));
+        }
         #endregion
 
     }
