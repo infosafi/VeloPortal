@@ -9,6 +9,6 @@ namespace VeloPortal.Application.Interfaces.SystemConfig
 {
     public interface IAppsPromoInf
     {
-        Task<DtoAppsPromo?> GetAppsPromo(string? comcod, string? app_promo_id, string? type, string? search_query);
+        Task<DtoAppsPromo?> GetAppsPromo(string? comcod, string? app_promo_id, string? type, string? search_query, string? app_id, string? feature_id);
     }
 }
