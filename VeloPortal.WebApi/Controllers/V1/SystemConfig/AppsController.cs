@@ -51,9 +51,11 @@ namespace VeloPortal.WebApi.Controllers.V1.SystemConfig
         /// <param name="app_promo_id">Apps Promotion ID (optional)</param>
         /// <param name="type">Apps Type (IMAGE/VIDEO)</param>
         /// <param name="search_queary">Search by album title</param>
+        /// <param name="app_id">search by app id </param>
+        /// <param name="feature_id">Search by feature id</param>
         /// <returns>Apps Promotion Information</returns>
         [HttpGet("get-apps-promo")]
-        public async Task<IActionResult> GetAppsPromo(string? comcod, string? app_promo_id, string? type, string? search_query)
+        public async Task<IActionResult> GetAppsPromo(string? comcod, string? app_promo_id, string? type, string? search_queary, string? app_id, string? feature_id)
         {
             if (string.IsNullOrWhiteSpace(comcod))
             {
@@ -62,7 +64,7 @@ namespace VeloPortal.WebApi.Controllers.V1.SystemConfig
                 return BadRequest(ApiResponse<DtoAppsPromo>.FailureResponse(new List<string> { err }, err));
             }
 
-            var response = await _appsPromoInf.GetAppsPromo(comcod, app_promo_id, type, search_query);
+            var response = await _appsPromoInf.GetAppsPromo(comcod, app_promo_id, type, search_queary, app_id, feature_id);
 
             if (response == null)
             {
@@ -71,6 +73,7 @@ namespace VeloPortal.WebApi.Controllers.V1.SystemConfig
 
             return Ok(ApiResponse<DtoAppsPromo>.SuccessResponse(response, message: "Apps Promotion Data Found"));
         }
+
         #endregion
 
     }

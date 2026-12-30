@@ -32,7 +32,7 @@ namespace VeloPortal.Infrastructure.Data.Repositories.SystemConfig
             _spProcessAccess = new SPProcessAccess(connectionString);
         }
 
-        public async Task<DtoAppsPromo?> GetAppsPromo(string? comcod, string? app_promo_id, string? type, string? search_queary)
+        public async Task<DtoAppsPromo?> GetAppsPromo(string? comcod, string? app_promo_id, string? type, string? search_queary, string? app_id, string? feature_id)
         {
             try
             {
@@ -44,7 +44,7 @@ namespace VeloPortal.Infrastructure.Data.Repositories.SystemConfig
                     return null;
                 }
 
-                DataSet? ds = _spProcessAccess.GetTransInfo20(comcod ?? "", "itv_sys.SP_APPS_MANAGER", "Get_Apps_Promotions", app_promo_id ?? "", type ?? "", search_queary ?? "");
+                DataSet? ds = _spProcessAccess.GetTransInfo20(comcod ?? "", "itv_sys.SP_APPS_MANAGER", "Get_Apps_Promotions", app_promo_id ?? "", type ?? "", search_queary ?? "", app_id ?? "0", feature_id ?? "0");
 
                 if (ds == null || ds.Tables.Count == 0 || ds.Tables[0].Rows.Count == 0)
                 {
@@ -67,5 +67,6 @@ namespace VeloPortal.Infrastructure.Data.Repositories.SystemConfig
                 return null;
             }
         }
+
     }
 }
